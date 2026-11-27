@@ -43,6 +43,10 @@ __all__ = [
     'gcd',
     'even',
     'odd',
+    'union',
+    'intersection',
+    'difference',
+    'symmetric_difference',
 ]
 
 eq = BinaryFn(operator.eq)
@@ -158,3 +162,15 @@ even = UnaryFn(lambda a: a % 2 == 0)
 
 odd = UnaryFn(lambda a: a % 2 != 0)
 """Return `a % 2 != 0`"""
+
+union = BinaryFn(lambda a, b: set(a) | set(b))
+"""Return `set(a) | set(b)`"""
+
+intersection = BinaryFn(lambda a, b: set(a) & set(b))
+"""Return `set(a) & set(b)`"""
+
+difference = BinaryFn(lambda a, b: set(a) - set(b))
+"""Return `set(a) - set(b)`"""
+
+symmetric_difference = BinaryFn(lambda a, b: set(a) ^ set(b))
+"""Return `set(a) ^ set(b)`"""
