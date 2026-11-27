@@ -1,5 +1,5 @@
 import inspect
-from typing import Any, Callable
+from typing import Any, Callable, overload
 
 from ..classes import AnyFn, BinaryFn, NullaryFn, UnaryFn
 
@@ -7,7 +7,32 @@ __all__ = [
     'train'
 ]
 
-def train(f: Callable[..., Any], g: Callable[[Any, Any], Any], h: Callable[..., Any]) -> AnyFn:
+@overload
+def train(
+    f: Callable[[], Any],
+    g: Callable[[Any, Any], Any],
+    h: Callable[[], Any],
+) -> NullaryFn: ...
+
+@overload
+def train(
+    f: Callable[[Any], Any],
+    g: Callable[[Any, Any], Any],
+    h: Callable[[Any], Any],
+) -> UnaryFn: ...
+
+@overload
+def train(
+    f: Callable[[Any, Any], Any],
+    g: Callable[[Any, Any], Any],
+    h: Callable[[Any, Any], Any],
+) -> BinaryFn: ...
+
+def train(
+    f: Callable[..., Any],
+    g: Callable[[Any, Any], Any],
+    h: Callable[..., Any],
+) -> AnyFn:
     """Apply results of `f` and `h` to the binary function `g`.
 
     Examples:
