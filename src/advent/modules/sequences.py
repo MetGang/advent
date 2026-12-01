@@ -3,7 +3,7 @@ import collections
 import functools
 import itertools
 import operator
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping, Reversible, Sequence, Sized
 from functools import cmp_to_key
 from typing import Any, Callable
@@ -51,6 +51,7 @@ __all__ = [
     'all',
     'any',
     'none',
+    'select',
     'first',
     'last',
     'pick',
@@ -64,6 +65,7 @@ __all__ = [
     'sliding_filter_not',
     'sliding_reduce',
     'sliding_scan',
+    'occurrences',
     'permutations',
     'combinations',
 ]
@@ -561,6 +563,20 @@ def none() -> UnaryFn:
         return not builtins.any(arg)
     return UnaryFn(__inner)
 
+def select(which: int) -> UnaryFn:
+    """
+    Select `which` from each element.
+
+    >>> list(select(1)([(1, 'a'), (2, 'b'), (3, 'c')]))
+    ['a', 'b', 'c']
+    >>> list(select(0)([(1, 'a'), (2, 'b')]))
+    [1, 2]
+    """
+    def __inner(arg: Iterable):
+        for item in arg:
+            yield item[which]
+    return UnaryFn(__inner)
+
 def first() -> UnaryFn:
     """
     Return the first element.
@@ -708,6 +724,17 @@ def sliding_scan(size: int, reducer: Callable[[Any, Any], Any]) -> UnaryFn:
     Scan each sliding window.
     """
     return sliding_map(size, scan(reducer))
+
+def occurrences() -> UnaryFn:
+    """
+    Count occurrences and return (item, count) pairs, ordered by frequency (highest to lowest).
+
+    >>> list(occurrences()([1, 2, 1, 3, 1, 2]))
+    [(1, 3), (2, 2), (3, 1)]
+    """
+    def __inner(arg: Iterable):
+        yield from Counter(arg).most_common()
+    return UnaryFn(__inner)
 
 def permutations(size: int) -> UnaryFn:
     """
